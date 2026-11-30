@@ -1,60 +1,78 @@
 #customer
 from atm_operations import ATMoperations
-import pin_security
 class CustomerOperations:
-    def __init__(self,database_operations):
-        self.database_operations=database_operations
-        self.account_id=input("Enter your Account ID : ")
-        self.record_from_db()
-        self.status=self.checking_status()
+    def __init__(self,database,hashing):
+        self.database=database
+        self.hashing=hashing
+        self._account_id=input("Enter your Account ID : ")
+        if not self.record_from_db():
+            return
+        self.status=self.__checking_status()
         if not self.status:
             return
-        self.atmOperations=ATMoperations(self.account_id,self.database_operations)
+        self._atmOperations=ATMoperations(self._account_id,self.database,self.hashing)
         self.Atm_operations()
         
     def record_from_db(self):
-        self.data=self.database_operations.fetch_single_record('accounts','account_id',self.account_id)   
-
-    def checking_status(self):
-        if self.data is None:
-            print("!----- ACCOUNT NOT FOUND -----!")
+        self._data=self.database.fetch_single_record('accounts','account_id',self._account_id)
+        if self._data is False:
+            input('=> press ENTER  to continue ... ')
             return False
-        if self.data["account_status"] in ("FROZEN", "CLOSED"):
-            print(f"!----- WE'RE SORRY, YOUR ACCOUNT IS {self.data['account_status']} -----!")
+        return True   
+
+    def __checking_status(self):
+        if self._data is None:
+            print("!----- ACCOUNT NOT FOUND -----!")
+            input('press ENTER  to continue ... ')
+            return False
+        if self._data["account_status"] in ("FROZEN", "CLOSED"):
+            print(f"!----- WE'RE SORRY, YOUR ACCOUNT IS {self._data['account_status']} -----!")
+            input('=> press ENTER to continue ... ')
             return False
         return True
 
 
     def Atm_operations(self):
         while True:
-            print("\n" + "*" * 35)
-            print(" " * 9, "ATM OPERATIONS")
-            print("*" * 35)
-            print("1 =>  Deposit")
-            print("2 => Withdraw")
-            print("3 => Check Balance")
-            print('4 => Change PIN')
-            print("5 => Exit")
-            print("-" * 35)
-            
-            choice = input("Select an operation => ".title()).strip().upper()
+            print("\n  +" + "-" * 35 + "+")
+            print("  |" + " " * 10 + "ATM OPERATIONS" + " " * 11 + "|")
+            print("  +" + "-" * 35 + "+")
+
+            print("  |                                   |")
+            print("  |  1.  Deposit                      |")
+            print("  |  2.  Withdraw                     |")
+            print("  |  3.  Check Balance                |")
+            print("  |  4.  Change PIN                   |")
+            print("  |  5.  Exit                         |")
+            print("  |                                   |")
+
+            print("  +" + "-" * 35 + "+")
+
+            choice = input("\n  Select an operation => ").strip().upper()
 
             if choice in ('5', 'EXIT'):
-                print("&----- Thank you for using BankNexus ATM -----&")
+                print("\n  &----- Thank you for using BankNexus ATM -----&")
                 break
 
-            if choice not in ('1', 'DEPOSITE', '2', 'WITHDRAW', '3', 'CHECK BALANCE', '4', 'CHANGE PIN','D','W','CB','CP'):
-                print("!- INVALID CHOICE! Please enter 1, 2, 3, 4, 5 or the operation name -!")
+            if choice not in ('1', 'DEPOSIT', '2', 'WITHDRAW',
+                            '3', 'CHECK BALANCE', '4', 'CHANGE PIN',
+                            'D', 'W', 'CB', 'CP'):
+                print("\n  !- INVALID CHOICE! -!")
                 continue
-            if choice in ('1', 'DEPOSITE', 'D'):
-                self.atmOperations.deposit()
+
+            if choice in ('1', 'DEPOSIT', 'D'):
+                self._atmOperations.deposit()
                 return
+
             elif choice in ('2', 'WITHDRAW', 'W'):
-                self.atmOperations.withdraw()
+                self._atmOperations.withdraw()
                 return
+
             elif choice in ('3', 'CHECK BALANCE', 'CB'):
-                self.atmOperations.check_balance()
+                self._atmOperations.check_balance()
                 return
+
             elif choice in ('4', 'CHANGE PIN', 'CP'):
-                pin_security.changing_pin(self.data['account_id'])
+                self.hashing.changing_pin(self._data['account_id'])
+                return
         

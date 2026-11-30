@@ -1,18 +1,38 @@
 #ATM OPERATIONS
-import pin_security
 class ATMoperations:
-    def __init__(self,account_id,database_operations):
-        self.database_operations=database_operations
-        self.account_id=account_id
-        self.db_data()
+    def __init__(self,account_id,database,hashing):
+        self._database=database
+        self._account_id=account_id
+        self.hashing=hashing
+        if not self._load_account_data():
+            self._database.close()
+            raise SystemExit
     
-    def db_data(self):
-         self.data=self.database_operations.fetch_single_record('accounts','account_id',self.account_id)
-         self.amount=self.data['balance']
-    
+    def _load_account_data(self):
+         self._account_data=self._database.fetch_single_record(
+             'accounts','account_id',self._account_id)
+         if not self._account_data:
+              input('press ENTER to continue ... ')
+              return False
+         if self._account_data is None:
+              print('!----- SORRY, FAILED TO FIND ACCOUNT DATA -----!')
+              return False
+         self._amount=self._account_data['balance']
+         return True
+
     def deposit(self):
-        if pin_security.checking_pin(self.account_id):
-            print("-"*10,'DEPOSITE SECTION','-'*10)
+         self.__deposit_amount()
+
+    def withdraw(self):
+         self.__withdraw_amount()
+    
+    def __deposit_amount(self):
+        title = "DEPOSIT SECTION"
+        print("\n  +" + "-" * (len(title) + 20) + "+")
+        print(f"  | {title} |")
+        print("  +" + "-" * (len(title) + 20) + "+")
+
+        if self.hashing.checking_pin(self._account_id):
             while True:
                     amount = input("Enter amount to deposit => ")
                     
@@ -21,23 +41,52 @@ class ATMoperations:
                             amount = int(amount)
 
                             if amount >= 1:
-                                self.amount = self.amount + amount
-                                self.update_db()
-                                print(f"--- Successfully deposited {amount}/- ---")
-                                print(f"Available Balance: {self.amount}/-")
-                                break
+                                self._amount = self._amount + amount
+                                if self._persist_balance():
+                                    rows = [
+                                        ("Amount Deposited", f"{amount}/-"),
+                                        ("Available Balance", f"{self._amount}/-"),
+                                    ]
+                                    label_width = max(len(label) for label, value in rows)
+                                    value_width = max(len(value) for label, value in rows)
+                                    border = "+" + "-" * (label_width + 2) + "+" + "-" * (value_width + 2) + "+"
+
+                                    print(f"\n  {border}")
+                                    print(f"  | {'DEPOSIT SUMMARY':^{label_width + value_width + 3}} |")
+                                    print(f"  {border}")
+                                    for label, value in rows:
+                                        print(f"  | {label:<{label_width}} | {value:<{value_width}} |")
+                                    print(f"  {border}")
+                                    input('PRESS ENTER TO CONTINUE => ')
+                                    break
+                                else:
+                                     message = "SORRY, DEPOSIT FAILED"
+                                     print("\n  +" + "-" * (len(message) + 2) + "+")
+                                     print(f"  | {message} |")
+                                     print("  +" + "-" * (len(message) + 2) + "+")
+                                     self._amount = self._amount - amount
+                                     return
                             else:
-                                print("!--- Amount must be greater than zero ---!")
+                                message = "Amount must be greater than zero"
+                                print("\n  +" + "-" * (len(message) + 2) + "+")
+                                print(f"  | {message} |")
+                                print("  +" + "-" * (len(message) + 2) + "+")
                     else:
-                            print("!- Invalid Amount -!")
-            print("-"*36)
+                            message = "Invalid amount"
+                            print("\n  +" + "-" * (len(message) + 2) + "+")
+                            print(f"  | {message} |")
+                            print("  +" + "-" * (len(message) + 2) + "+")
         else:
              return
         
     
-    def withdraw(self):
-        if pin_security.checking_pin(self.account_id):
-            print("-"*10,'WITHDRAW SECTION','-'*10)
+    def __withdraw_amount(self):
+        title = "WITHDRAW SECTION"
+        print("\n  +" + "-" * (len(title) + 2) + "+")
+        print(f"  | {title} |")
+        print("  +" + "-" * (len(title) + 2) + "+")
+
+        if self.hashing.checking_pin(self._account_id):
             while True:
                 amount = input("Enter amount to withdraw => ")
                 
@@ -45,33 +94,83 @@ class ATMoperations:
                         amount = int(amount)
 
                         if amount >= 1:
-                            if amount <= self.amount:
-                                self.amount = self.amount - amount
-                                self.update_db()
-                                print(f"--- Successfully withdrawn {amount}/- ---")
-                                print(f"Available Balance: {self.amount}/-")
-                                break
+                            if amount <= self._amount:
+                                self._amount = self._amount - amount
+                                if self._persist_balance():
+                                    rows = [
+                                        ("Amount Withdrawn", f"{amount}/-"),
+                                        ("Available Balance", f"{self._amount}/-"),
+                                    ]
+                                    label_width = max(len(label) for label, value in rows)
+                                    value_width = max(len(value) for label, value in rows)
+                                    border = "+" + "-" * (label_width + 2) + "+" + "-" * (value_width + 2) + "+"
+
+                                    print(f"\n  {border}")
+                                    print(f"  | {'WITHDRAWAL SUMMARY':^{label_width + value_width + 3}} |")
+                                    print(f"  {border}")
+                                    for label, value in rows:
+                                        print(f"  | {label:<{label_width}} | {value:<{value_width}} |")
+                                    print(f"  {border}")
+                                    input('PRESS ENTER TO CONTINUE => ')
+                                    break
+                                else:
+                                     message = "SORRY, WITHDRAWAL FAILED"
+                                     print("\n  +" + "-" * (len(message) + 2) + "+")
+                                     print(f"  | {message} |")
+                                     print("  +" + "-" * (len(message) + 2) + "+")
+                                     self._amount = self._amount + amount
+                                     return
                             else:
-                                print("!- INSUFFICIENT BALANCE -!")
+                                message = "Insufficient balance"
+                                print("\n  +" + "-" * (len(message) + 2) + "+")
+                                print(f"  | {message} |")
+                                print("  +" + "-" * (len(message) + 2) + "+")
                                 break
                         else:
-                            print("!- Amount must be greater than zero -!")
+                            message = "Amount must be greater than zero"
+                            print("\n  +" + "-" * (len(message) + 2) + "+")
+                            print(f"  | {message} |")
+                            print("  +" + "-" * (len(message) + 2) + "+")
                 else:
-                        print("!- INVALID AMOUNT -!")
-            print("-"*36)
+                        message = "Invalid amount"
+                        print("\n  +" + "-" * (len(message) + 2) + "+")
+                        print(f"  | {message} |")
+                        print("  +" + "-" * (len(message) + 2) + "+")
         else:
              return
 
     def check_balance(self):
-        if pin_security.checking_pin(self.account_id):
-            self.db_data()
-            print("\n------ ACCOUNT BALANCE ------")
-            print(f"Customer ID        : {self.data['customer_id']}")
-            print(f"Account ID        : {self.data['account_id']}")
-            print(f"Available Balance : {self.data['balance']}/-")
-            print("-----------------------------")
+        if self.hashing.checking_pin(self._account_id):
+            if not self._load_account_data():
+                 input('press ENTER to continue ... ')
+                 self._database.close()
+                 raise SystemExit
+            
+
+            rows = [
+                ("Customer ID", str(self._account_data['customer_id'])),
+                ("Account Number", str(self._account_data['account_id'])),
+                ("Available Balance", f"{self._account_data['balance']}/-"),
+            ]
+            label_width = max(len(label) for label, value in rows)
+            value_width = max(len(value) for label, value in rows)
+            border = "+" + "-" * (label_width + 2) + "+" + "-" * (value_width + 2) + "+"
+
+            print(f"\n  {border}")
+            print(f"  | {'ACCOUNT INFORMATION':^{label_width + value_width + 3}} |")
+            print(f"  {border}")
+            for label, value in rows:
+                print(f"  | {label:<{label_width}} | {value:<{value_width}} |")
+            print(f"  {border}")
+            input("\nPress Enter to return back ...")
         else:
              return
 
-    def update_db(self):
-         self.database_operations.updating_record('accounts','balance',self.amount,'account_id',self.data['account_id'])
+    def _persist_balance(self):
+         if self._account_data["account_status"] in ("FROZEN", "CLOSED"):
+            print(f"!----- WE'RE SORRY, YOUR ACCOUNT IS {self._account_data['account_status']} -----!")
+            input('=> press ENTER to continue ... ')
+            return False
+         self.check_status=self._database.updating_record(
+             'accounts','balance',self._amount,'account_id',self._account_data['account_id'])
+         return self.check_status

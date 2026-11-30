@@ -1,32 +1,53 @@
 #account creation
-import pin_security
 from datetime import datetime
 import random
 class CreateAccount:
-    def __init__(self,database_operations):
-        self.database_operations=database_operations
+    def __init__(self,database,hashing):
+        self.database=database
+        self.hashing=hashing
         self.customer_info()
+
         
     def customer_info(self):
-                self.cname=input("Enter your Name => ")
-                self.fname=input("Enter your Father Name => ")
+                while True:
+                    self.cname=input("Enter your Name => ").strip()
+                    if self.cname == "" or self.cname.isdigit():
+                        print('!----- INVALID NAME ENTERED -----!')
+                    else:
+                        break
+                while True:    
+                    self.fname=input("Enter your Father Name => ").strip()
+                    if self.fname == '' or self.fname.isdigit():
+                        print('!----- INVALID NAME ENTERED -----!')
+                    else:
+                        break
                 self.DOB()
-                self.mobile_num()
+                if not self.mobile_num():
+                    input('press ENTER to continue ...')
+                    self.creating_status=False
+                    return 
+                self.creating_status=True
                 self.address=input("Enter you Address => ")
                 self.customer_id_generation()
         #        self.customer_id='C4824'
                 self.account_number()
         #        self.account_id='6602261426'
         #        self.data=database_operations.validating_customer(self.customer_id)
-                self.validate()
+                if not self.validate():
+                    input('press ENTER to continue ...')
+                    self.creating_status = False
+                    return 
+                self.creating_status=True
+                
                 print("=> Your account ID is ", self.account_id)
-                self.coded_pin=pin_security.creating_pin()
+                self._coded_pin=self.hashing.creating_pin()
                 self.account_type='SAVINGS'
                 self.intial_deposite()
                 self.account_status='ACTIVE'
                 self.time()
                 self.account_info()
                 input('=> PRESS ENTER TO STORE DATA INTO DATA-BASE : ')
+                return True
     
     def account_number(self):
         account_number=random.randint(1000000000,9999999999)
@@ -34,11 +55,13 @@ class CreateAccount:
 
     def validate_account_id(self):
         while True:
-            self.data=self.database_operations.fetch_single_record('accounts','account_id',self.account_id)
+            self.data=self.database.fetch_single_record('accounts','account_id',self.account_id)
+            if  self.data is False:
+                return False
             if self.data is not None:
                 self.account_number()
             else:
-                return
+                return True
     
     def intial_deposite(self):
         while True:
@@ -59,11 +82,13 @@ class CreateAccount:
 
     def validating_customer_id(self):
         while True:
-            self.data=self.database_operations.fetch_single_record('customers','customer_id',self.customer_id)
+            self.data=self.database.fetch_single_record('customers','customer_id',self.customer_id)
+            if self.data is False:
+                return False
             if self.data is not None:
                 self.customer_id_generation()
             else:
-                return
+                return True
     
     def DOB(self):
         while True:
@@ -73,6 +98,9 @@ class CreateAccount:
             except ValueError:
                 print("!--- INVALID DATE FORMATE ENTERED ---!")
             else:
+                if self.date_of_birth > datetime.now().date():
+                    print("!--- DATE OF BIRTH CANNOT BE IN THE FUTURE ---!")
+                    continue
                 print("Your Date of Birth : ",self.date_of_birth)
                 break
 
@@ -81,9 +109,11 @@ class CreateAccount:
             self.phone_number=input("Enter your phone number : ")
             self.phone_number=self.phone_number.strip()
             if self.phone_number.isdigit() and len(self.phone_number) == 10 and self.phone_number[0] in "6789":
-                self.data=self.database_operations.fetch_single_record('customers','phone_number',self.phone_number)
+                self.data=self.database.fetch_single_record('customers','phone_number',self.phone_number)
+                if self.data is False:
+                    return False
                 if self.data is None:
-                    break
+                    return True
                 else:
                     print("!--- PHONE NUMBER ALREADY EXISTS ---!")
             else:
@@ -93,21 +123,27 @@ class CreateAccount:
         self.created_at= datetime.now()
 
     def validate(self):
-            self.validating_customer_id()
-            self.validate_account_id()
+            if not self.validating_customer_id():
+                return False
+            if not self.validate_account_id():
+                return False
+            return True
     
     def account_info(self):
-         print('*'*41)
-         print('-'*10, 'ACCOUNT INFORMATION', '-'*10)
-         print(f" -> Account Holder ID   : {self.customer_id}")
-         print(f" -> Account Holder Name : {self.cname}")
-         print(f" -> Father's Name       : {self.fname}")
-         print(f" -> Date of Birth       : {self.date_of_birth}")
-         print(f" -> Your Phone Number   : {self.phone_number}")
-         print(f" -> Your Address        : {self.address}")
-         print(f" -> Account ID          : {self.account_id}")
-         print(f" -> Account Type        : {self.account_type}")
-         print(f" -> Account Balance     : {self.amount}")
-         print(f" -> Account Status      : {self.account_status}")
-         print(f" -> Account created at  : {self.created_at}")
-         print('*'*41)
+        print("+" + "-" * 48 + "+")
+        print("|" + " " * 15 + "ACCOUNT INFORMATION" + " " * 13 + "|")
+        print("+" + "-" * 48 + "+")
+
+        print(f"| Account Holder ID   : {self.customer_id:<23}|")
+        print(f"| Account Holder Name : {self.cname:<23}|")
+        print(f"| Father's Name       : {self.fname:<23}|")
+        print(f"| Date of Birth       : {self.date_of_birth!s:<23}|")
+        print(f"| Phone Number        : {self.phone_number!s:<23}|")
+        print(f"| Address             : {self.address:<23}|")
+        print(f"| Account ID          : {self.account_id:<23}|")
+        print(f"| Account Type        : {self.account_type:<23}|")
+        print(f"| Account Balance     : {self.amount:<23}|")
+        print(f"| Account Status      : {self.account_status:<23}|")
+        print(f"| Account Created At  : {self.created_at!s:<23}|")
+
+        print("+" + "-" * 48 + "+")
