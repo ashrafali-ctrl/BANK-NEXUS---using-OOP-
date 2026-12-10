@@ -106,6 +106,43 @@ class DatabaseOperations:
             if self.__connection is not None:
                 self.__connection.rollback()
             return False
+
+    def transferring_amount(self, from_account_id, to_account_id, amount):
+        """Update sender and recipient balances atomically."""
+        if not self.__connection_check():
+            return False
+
+        try:
+            self.__cursor.execute("""
+                    UPDATE accounts
+                    SET balance = balance - %s
+                    WHERE account_id = %s;
+                    """, (amount, from_account_id))
+            if self.__cursor.rowcount != 1:
+                self.__connection.rollback()
+                return False
+
+            self.__cursor.execute("""
+                    UPDATE accounts
+                    SET balance = balance + %s
+                    WHERE account_id = %s;
+                    """, (amount, to_account_id))
+            if self.__cursor.rowcount != 1:
+                self.__connection.rollback()
+                return False
+
+            self.__connection.commit()
+            return True
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            if self.__connection is not None:
+                self.__connection.rollback()
+            return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            if self.__connection is not None:
+                self.__connection.rollback()
+            return False
     
     def updating_record(self, table, set_column, set_value, where_column, where_value):
         if not self.__connection_check():

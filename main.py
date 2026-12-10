@@ -14,7 +14,7 @@ try:
 
     while True:
         print("\n" + "*" * 35)
-        print(" " * 12, "BANKNEXUS ATM")
+        print(" " * 12, "BANKNEXUS")
         print("*" * 35)
         print("1. Create Account")
         print("2. Customer Operations")

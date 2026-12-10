@@ -45,6 +45,7 @@ class CreateAccount:
                 self.intial_deposite()
                 self.account_status='ACTIVE'
                 self.time()
+                input('=> Press ENTER to continue ...')
                 self.account_info()
                 input('=> PRESS ENTER TO STORE DATA INTO DATA-BASE : ')
                 return True
@@ -131,19 +132,19 @@ class CreateAccount:
     
     def account_info(self):
         print("+" + "-" * 48 + "+")
-        print("|" + " " * 15 + "ACCOUNT INFORMATION" + " " * 13 + "|")
+        print("|" + " " * 15 + "ACCOUNT INFORMATION" + " " * 14 + "|")
         print("+" + "-" * 48 + "+")
 
-        print(f"| Account Holder ID   : {self.customer_id:<23}|")
-        print(f"| Account Holder Name : {self.cname:<23}|")
-        print(f"| Father's Name       : {self.fname:<23}|")
-        print(f"| Date of Birth       : {self.date_of_birth!s:<23}|")
-        print(f"| Phone Number        : {self.phone_number!s:<23}|")
-        print(f"| Address             : {self.address:<23}|")
-        print(f"| Account ID          : {self.account_id:<23}|")
-        print(f"| Account Type        : {self.account_type:<23}|")
-        print(f"| Account Balance     : {self.amount:<23}|")
-        print(f"| Account Status      : {self.account_status:<23}|")
-        print(f"| Account Created At  : {self.created_at!s:<23}|")
+        print(f"| Account Holder ID   : {self.customer_id:<25}|")
+        print(f"| Account Holder Name : {self.cname:<25}|")
+        print(f"| Father's Name       : {self.fname:<25}|")
+        print(f"| Date of Birth       : {self.date_of_birth!s:<25}|")
+        print(f"| Phone Number        : {self.phone_number!s:<25}|")
+        print(f"| Address             : {self.address:<25}|")
+        print(f"| Account ID          : {self.account_id:<25}|")
+        print(f"| Account Type        : {self.account_type:<25}|")
+        print(f"| Account Balance     : {self.amount:<25}|")
+        print(f"| Account Status      : {self.account_status:<25}|")
+        print(f"| Account Created At  : {self.created_at!s:<25}|")
 
         print("+" + "-" * 48 + "+")

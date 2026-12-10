@@ -1,5 +1,6 @@
 #customer
 from atm_operations import ATMoperations
+from transactions import TransactionOperations
 class CustomerOperations:
     def __init__(self,database,hashing):
         self.database=database
@@ -11,7 +12,9 @@ class CustomerOperations:
         if not self.status:
             return
         self._atmOperations=ATMoperations(self._account_id,self.database,self.hashing)
+        self._transfer=TransactionOperations(self._account_id,self.database,self.hashing)
         self.Atm_operations()
+        
         
     def record_from_db(self):
         self._data=self.database.fetch_single_record('accounts','account_id',self._account_id)
@@ -43,20 +46,21 @@ class CustomerOperations:
             print("  |  2.  Withdraw                     |")
             print("  |  3.  Check Balance                |")
             print("  |  4.  Change PIN                   |")
-            print("  |  5.  Exit                         |")
+            print("  |  5.  Transfer                     |")
+            print("  |  6.  Exit                         |")
             print("  |                                   |")
 
             print("  +" + "-" * 35 + "+")
 
             choice = input("\n  Select an operation => ").strip().upper()
 
-            if choice in ('5', 'EXIT'):
+            if choice in ('6', 'EXIT'):
                 print("\n  &----- Thank you for using BankNexus ATM -----&")
                 break
 
             if choice not in ('1', 'DEPOSIT', '2', 'WITHDRAW',
                             '3', 'CHECK BALANCE', '4', 'CHANGE PIN',
-                            'D', 'W', 'CB', 'CP'):
+                            'D', 'W', 'CB', 'CP','5','TRANSFER','TRANS'):
                 print("\n  !- INVALID CHOICE! -!")
                 continue
 
@@ -75,4 +79,7 @@ class CustomerOperations:
             elif choice in ('4', 'CHANGE PIN', 'CP'):
                 self.hashing.changing_pin(self._data['account_id'])
                 return
+
+            elif choice in ('5', 'TRANSFER', 'TRANS'):
+                self._transfer.transfer()
         
