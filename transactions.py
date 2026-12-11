@@ -1,4 +1,4 @@
-
+from datetime import datetime
 class TransactionOperations:
     """Handles secure, atomic transfers between BankNexus accounts."""
 
@@ -7,6 +7,7 @@ class TransactionOperations:
         self._database = database
         self.hashing = hashing
         self._sender_account_data = None
+        self.transaction_type='TRANSFER'
 
     def transfer(self):
         self.__transfer_amount()
@@ -72,9 +73,11 @@ class TransactionOperations:
 
     def updating_records(self,amount):
         self.updating_status=self._database.transferring_amount(self._account_id,self.receiver_id,amount)
+        self.updated_at= datetime.now()
         if not self.updating_status:
             print('! ----- PROBLEM WHILE TRAFERRING AMOUNT ----- !')
             print('! ----- NO RECORDS CHANGED ----- !')
+            input('Press ENTER to continue...')
             return
         if self.updating_status:
             print("\n")
@@ -89,7 +92,12 @@ class TransactionOperations:
             print(f"|  Amount       : Rs. {amount:<29}|")
 
             print("+" + "-" * 50 + "+")
-
+            self.transaction_status=self._database.update_transactions(self._account_id,self.receiver_id,self.transaction_type,amount,self.updated_at)
+            if self.transaction_status:
+                print('----- TRANSACTION RECORDED SUCCESSFULLY -----')
+            if not self.transaction_status:
+                print('WARNING : !--- FAILED TO RECORD TRANSACTION ---!')
+                return
             input("\n  Press ENTER to continue...") 
 
     def _load_sender_account(self):

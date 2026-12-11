@@ -1,3 +1,4 @@
+from datetime import datetime
 #ATM OPERATIONS
 class ATMoperations:
     def __init__(self,account_id,database,hashing):
@@ -57,6 +58,12 @@ class ATMoperations:
                                     for label, value in rows:
                                         print(f"  | {label:<{label_width}} | {value:<{value_width}} |")
                                     print(f"  {border}")
+                                    self.transaction_status=self._database.update_transactions(None,self._account_id,"DEPOSIT",amount,self.updated_at)
+                                    if self.transaction_status:
+                                            print('----- TRANSACTION RECORDED SUCCESSFULLY -----')
+                                    if not self.transaction_status:
+                                            print('WARNING : !--- FAILED TO RECORD TRANSACTION ---!')
+                                            return
                                     input('PRESS ENTER TO CONTINUE => ')
                                     break
                                 else:
@@ -111,6 +118,12 @@ class ATMoperations:
                                     for label, value in rows:
                                         print(f"  | {label:<{label_width}} | {value:<{value_width}} |")
                                     print(f"  {border}")
+                                    self.transaction_status=self._database.update_transactions(self._account_id,None,"WITHDRAWAL",amount,self.updated_at)
+                                    if self.transaction_status:
+                                        print('----- TRANSACTION RECORDED SUCCESSFULLY -----')
+                                    if not self.transaction_status:
+                                        print('WARNING : !--- FAILED TO RECORD TRANSACTION ---!')
+                                        return
                                     input('PRESS ENTER TO CONTINUE => ')
                                     break
                                 else:
@@ -173,4 +186,5 @@ class ATMoperations:
             return False
          self.check_status=self._database.updating_record(
              'accounts','balance',self._amount,'account_id',self._account_data['account_id'])
+         self.updated_at=datetime.now()
          return self.check_status

@@ -82,4 +82,5 @@ class CustomerOperations:
 
             elif choice in ('5', 'TRANSFER', 'TRANS'):
                 self._transfer.transfer()
+                return
         

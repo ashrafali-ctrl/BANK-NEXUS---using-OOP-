@@ -171,6 +171,34 @@ class DatabaseOperations:
                 self.__connection.rollback()
             return False
 
+    def update_transactions(self,from_account_id,to_account_id,transaction_type,amount,transaction_date):
+            return self.__load_transactions(from_account_id,to_account_id,transaction_type,amount,transaction_date)
+    
+    def __load_transactions(self,from_account_id,to_account_id,transaction_type,amount,transaction_date):
+        if not self.__connection_check():
+                return False
+        try:
+            self.__cursor.execute(f"""
+                        INSERT INTO transactions (
+                        from_account_id,
+                        to_account_id,
+                        transaction_type,
+                        amount,
+                        transaction_date)
+                        VALUES (%s, %s, %s, %s, %s);""",(from_account_id,to_account_id,transaction_type,amount,transaction_date))
+            self.__connection.commit()
+            return True
+        except pg8000.dbapi.Error as error:
+            print(f"Database operations failed, due to {error}")
+            if self.__connection is not None:
+                self.__connection.rollback()
+                return False
+        except Exception as error:
+            print(f"UNEXPECTED ERROR : {error}")
+            if self.__connection is not None:
+                self.__connection.rollback()
+                return False    
+    
     def close(self):
         cursor = self.__cursor
         connection = self.__connection
