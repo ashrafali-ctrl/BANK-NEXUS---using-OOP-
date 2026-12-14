@@ -29,10 +29,7 @@ class CreateAccount:
                 self.creating_status=True
                 self.address=input("Enter you Address => ")
                 self.customer_id_generation()
-        #        self.customer_id='C4824'
                 self.account_number()
-        #        self.account_id='6602261426'
-        #        self.data=database_operations.validating_customer(self.customer_id)
                 if not self.validate():
                     input('press ENTER to continue ...')
                     self.creating_status = False
@@ -40,7 +37,7 @@ class CreateAccount:
                 self.creating_status=True
                 
                 print("=> Your account ID is ", self.account_id)
-                self._coded_pin=self.hashing.creating_pin()
+                self._coded_pin=self.hashing.creating_pin(self)
                 self.account_type='SAVINGS'
                 self.intial_deposite()
                 self.account_status='ACTIVE'
@@ -129,6 +126,13 @@ class CreateAccount:
             if not self.validate_account_id():
                 return False
             return True
+
+    def details_into_file(self, pin):
+        with open ("customers_into.txt","a") as customers_info:
+            customer=[]
+            customer.append([self.customer_id,self.account_id,pin])
+            customers_info.write(str(customer)+'\n')
+
     
     def account_info(self):
         print("+" + "-" * 48 + "+")

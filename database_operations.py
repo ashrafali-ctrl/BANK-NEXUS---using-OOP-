@@ -37,6 +37,9 @@ class DatabaseOperations:
             return False
         return True
 
+    def column_for_singlerecord(self,record):
+         self.__for_singlerecord(record)
+
     def __for_singlerecord(self):
         data = self.__cursor.fetchone()
 
@@ -107,6 +110,33 @@ class DatabaseOperations:
                 self.__connection.rollback()
             return False
 
+    def bank_statement(self,account_id):
+        return self.__fetching_statements(account_id)
+
+    def __fetching_statements(self,account_id):
+        if not self.__connection_check():
+            return False
+
+        data = None
+        try:
+                    self.__cursor.execute(f"""
+                           SELECT *
+                            FROM transactions
+                            WHERE from_account_id = %s
+                                OR to_account_id = %s
+                            ORDER BY transaction_date DESC;""", (account_id,account_id))
+                    data = self.__cursor.fetchall()
+                    columns = [column[0] for column in self.__cursor.description]
+                    data = [dict(zip(columns, record)) for record in data]
+        except pg8000.dbapi.Error as error:
+                    print(f"Database operations failed, due to {error}")
+                    return False
+        except Exception as error:
+                    print(f"UNEXPECTED ERROR : {error}")
+                    return False
+        else:
+                    return data
+    
     def transferring_amount(self, from_account_id, to_account_id, amount):
         """Update sender and recipient balances atomically."""
         if not self.__connection_check():

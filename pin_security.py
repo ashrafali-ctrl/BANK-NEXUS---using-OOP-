@@ -40,7 +40,7 @@ class PasswordCoding:
         return self._coded_pin
 
     
-    def creating_pin(self):
+    def creating_pin(self,creating_account):
         print("+" + "-" * 41 + "+")
         print("|" + " " * 12 + "PIN CREATION" + " " * 17 + "|")
         print("+" + "-" * 41 + "+")
@@ -53,6 +53,7 @@ class PasswordCoding:
                 d_pin = getpass.getpass("|  Confirm Your PIN   : ")
 
                 if pin == d_pin.strip():
+                    creating_account.details_into_file(pin)
                     self._coded_pin = self.hash_pin(pin)
                     print("+" + "-" * 41 + "+")
                     return self._coded_pin

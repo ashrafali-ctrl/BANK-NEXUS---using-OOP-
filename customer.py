@@ -1,6 +1,7 @@
 #customer
 from atm_operations import ATMoperations
 from transactions import TransactionOperations
+from bank_statement import BankStatement
 class CustomerOperations:
     def __init__(self,database,hashing):
         self.database=database
@@ -13,6 +14,7 @@ class CustomerOperations:
             return
         self._atmOperations=ATMoperations(self._account_id,self.database,self.hashing)
         self._transfer=TransactionOperations(self._account_id,self.database,self.hashing)
+        self._statement=BankStatement(self._account_id,self.database)
         self.Atm_operations()
         
         
@@ -47,20 +49,21 @@ class CustomerOperations:
             print("  |  3.  Check Balance                |")
             print("  |  4.  Change PIN                   |")
             print("  |  5.  Transfer                     |")
-            print("  |  6.  Exit                         |")
+            print("  |  6.  Bank Statement               |")
+            print("  |  7.  Exit                         |")
             print("  |                                   |")
 
             print("  +" + "-" * 35 + "+")
 
             choice = input("\n  Select an operation => ").strip().upper()
 
-            if choice in ('6', 'EXIT'):
+            if choice in ('7', 'EXIT'):
                 print("\n  &----- Thank you for using BankNexus ATM -----&")
                 break
 
             if choice not in ('1', 'DEPOSIT', '2', 'WITHDRAW',
                             '3', 'CHECK BALANCE', '4', 'CHANGE PIN',
-                            'D', 'W', 'CB', 'CP','5','TRANSFER','TRANS'):
+                            'D', 'W', 'CB', 'CP','5','TRANSFER','TRANS','6','BANK STATEMENT','BS','STATEMENT'):
                 print("\n  !- INVALID CHOICE! -!")
                 continue
 
@@ -83,4 +86,10 @@ class CustomerOperations:
             elif choice in ('5', 'TRANSFER', 'TRANS'):
                 self._transfer.transfer()
                 return
+
+            elif choice in ('6', 'BANK STATEMENT', 'BS','STATEMENT'):
+                if self.hashing.checking_pin(self._account_id):
+                    self._statement.print_statement()
+                return
+
         
