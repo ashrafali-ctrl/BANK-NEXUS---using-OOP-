@@ -128,12 +128,10 @@ class CreateAccount:
             return True
 
     def details_into_file(self, pin):
-        with open ("customers_into.txt","a") as customers_info:
-            customer=[]
-            customer.append([self.customer_id,self.account_id,pin])
-            customers_info.write(str(customer)+'\n')
+        """Append the account identifiers and PIN to the owner's local record."""
+        with open("customers_info.txt", "a", encoding="utf-8") as customers_info:
+            customers_info.write(str([[self.customer_id, self.account_id, pin]]) + "\n")
 
-    
     def account_info(self):
         print("+" + "-" * 48 + "+")
         print("|" + " " * 15 + "ACCOUNT INFORMATION" + " " * 14 + "|")

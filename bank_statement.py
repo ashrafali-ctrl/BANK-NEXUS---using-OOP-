@@ -1,7 +1,4 @@
-﻿
-from datetime import datetime
-
-
+﻿from datetime import datetime
 class BankStatement:
     def __init__(self,account_id,database):
         self.account_id=account_id
@@ -9,9 +6,18 @@ class BankStatement:
 
     def print_statement(self):
         self.accounts=self.database.fetch_single_record('accounts','account_id',self.account_id)
+        if not self.accounts:
+            print("!----- ACCOUNT DATA IS UNAVAILABLE; CANNOT PRINT STATEMENT -----!")
+            return False
+
         self.customers=self.database.fetch_single_record('customers','customer_id',self.accounts['customer_id'])
+        if not self.customers:
+            print("!----- CUSTOMER DATA IS UNAVAILABLE; CANNOT PRINT STATEMENT -----!")
+            return False
+
         self.transactions=self.database.bank_statement(self.account_id)
         self.__bank_statement_printing(self.transactions)
+        return True
     
     
 

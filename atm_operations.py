@@ -5,9 +5,7 @@ class ATMoperations:
         self._database=database
         self._account_id=account_id
         self.hashing=hashing
-        if not self._load_account_data():
-            self._database.close()
-            raise SystemExit
+        self._ready = self._load_account_data()
     
     def _load_account_data(self):
          self._account_data=self._database.fetch_single_record(
@@ -22,9 +20,15 @@ class ATMoperations:
          return True
 
     def deposit(self):
+         if not self._ready:
+              print("!----- ACCOUNT DATA IS UNAVAILABLE -----!")
+              return
          self.__deposit_amount()
 
     def withdraw(self):
+         if not self._ready:
+              print("!----- ACCOUNT DATA IS UNAVAILABLE -----!")
+              return
          self.__withdraw_amount()
     
     def __deposit_amount(self):
@@ -153,11 +157,14 @@ class ATMoperations:
              return
 
     def check_balance(self):
+        if not self._ready:
+            print("!----- ACCOUNT DATA IS UNAVAILABLE -----!")
+            return
+
         if self.hashing.checking_pin(self._account_id):
             if not self._load_account_data():
-                 input('press ENTER to continue ... ')
-                 self._database.close()
-                 raise SystemExit
+                 print("!----- UNABLE TO REFRESH ACCOUNT BALANCE -----!")
+                 return
             
 
             rows = [

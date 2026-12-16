@@ -25,8 +25,8 @@ class PasswordCoding:
     def __db_pin(self,account_id):
         self._data=self._database.fetch_single_record('accounts','account_id',account_id)
         if self._data is False:
-            input('press ENTER to continue ... ')
-            raise SystemExit
+            print("!----- UNABLE TO LOAD ACCOUNT PIN -----!")
+            return None
         if self._data is None:
             print("!----- DATA NOT FOUND -----! ")
             input('=> Press ENTER to continue ...')
@@ -112,6 +112,9 @@ class PasswordCoding:
 
     def __recreating_pin(self,account_id):
         self._stored_hash=self.__db_pin(account_id)
+        if self._stored_hash is None:
+            return False
+
         attempts=3
 
         while attempts > 0:
@@ -125,7 +128,20 @@ class PasswordCoding:
                     return None
 
                 if verification:
-                    self._coded_pin=self.creating_pin()
+                    while True:
+                        new_pin = getpass.getpass('=> Create your new 4-digit PIN : ').strip()
+                        if not new_pin.isdigit() or len(new_pin) != 4:
+                            print('!----- PIN MUST CONTAIN EXACTLY 4 DIGITS -----!')
+                            continue
+
+                        confirmation = getpass.getpass('=> Confirm your new PIN : ').strip()
+                        if new_pin != confirmation:
+                            print('!----- PIN MIS-MATCHED; PLEASE TRY AGAIN -----!')
+                            continue
+
+                        self._coded_pin = self.hash_pin(new_pin)
+                        break
+
                     if self._database.updating_record('accounts','pin_hash',self._coded_pin,'account_id',account_id):
                         print('&----- PIN CHANGED SUCCESSFULLY -----&')
                         return

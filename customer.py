@@ -69,27 +69,19 @@ class CustomerOperations:
 
             if choice in ('1', 'DEPOSIT', 'D'):
                 self._atmOperations.deposit()
-                return
 
             elif choice in ('2', 'WITHDRAW', 'W'):
                 self._atmOperations.withdraw()
-                return
 
             elif choice in ('3', 'CHECK BALANCE', 'CB'):
                 self._atmOperations.check_balance()
-                return
 
             elif choice in ('4', 'CHANGE PIN', 'CP'):
                 self.hashing.changing_pin(self._data['account_id'])
-                return
 
             elif choice in ('5', 'TRANSFER', 'TRANS'):
                 self._transfer.transfer()
-                return
 
             elif choice in ('6', 'BANK STATEMENT', 'BS','STATEMENT'):
                 if self.hashing.checking_pin(self._account_id):
                     self._statement.print_statement()
-                return
-
-        
